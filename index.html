@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Line of Fire demo</title>
+<meta name="claude:search" content="Download page for the play-test demo of Line of Fire (خط النار) for Windows. One dark screen: a night ridge with a red line on the horizon, barely seen through drifting fog, lit now and then by far-off gun flashes and by a pool of light that follows the pointer. The game's name glows in the middle above a single download button. It looks like a big-budget game's mystery teaser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Barlow+Condensed:wght@500;600&family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a teaser that withholds. The screen is night: a ridge and a red line on the horizon, kept in the
+   dark under fog. Far-off gun flashes lift the dark for a moment; a pool of light follows the pointer. Only the name
+   and one quiet button are given. One visual world, so one theme by choice. */
+:root {
+  color-scheme: dark;
+  --night: #040507;
+  --text: #EFE8D6;
+  --dim: #77756F;
+  --fire: #E2452C;       /* the line on the horizon */
+  --gold: #D9AE58;
+  --head: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --brand: "Aref Ruqaa", "Amiri", "Traditional Arabic", serif;
+  --latin: "Cormorant Garamond", Georgia, serif;
+  --mx: 50%;
+  --my: 58%;
+  --flash: 0;            /* 0 to 1: how far a gun flash lifts the dark */
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--night); color: var(--text); overflow: hidden; -webkit-font-smoothing: antialiased; }
+h1, p { margin: 0; }
+a:focus-visible { outline: 1px solid var(--gold); outline-offset: 8px; }
+
+.scene {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  min-height: 520px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  text-align: center;
+  padding: 0 24px clamp(30px, 7vh, 80px);
+}
+
+/* Everything behind the name lives in one layer of its own, so its blends never reach the name or the button. */
+.back { position: absolute; inset: 0; z-index: 0; overflow: hidden; isolation: isolate; }
+.logo, .give { position: relative; z-index: 1; }
+
+/* The ridge: its red horizon is kept at 60% of the height whatever the window's shape. */
+.art { position: absolute; inset: -3%; z-index: 0; transition: transform 1.6s cubic-bezier(.2,.7,.2,1); }
+.art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 60%;
+  display: block;
+  filter: saturate(.8) contrast(1.12) brightness(calc(.5 + var(--flash) * .55));
+}
+/* The line of fire: a slow breath along the horizon. */
+.horizon {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 60%;
+  height: 16vh;
+  transform: translateY(-50%);
+  z-index: 1;
+  background: radial-gradient(70% 50% at 60% 50%, rgba(226,69,44,.8), rgba(226,69,44,0) 72%);
+  mix-blend-mode: screen;
+  animation: breathe 9s ease-in-out infinite;
+}
+@keyframes breathe { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+
+/* The dark: thinner where the pointer is, and when a flash comes. */
+.dark {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(circle 34vmin at var(--mx) var(--my), rgba(4,5,7,0) 0%, rgba(4,5,7,.45) 55%, rgba(4,5,7,.84) 100%),
+    linear-gradient(0deg, rgba(4,5,7,.9) 0%, rgba(4,5,7,0) 30%, rgba(4,5,7,0) 70%, rgba(4,5,7,.75) 100%);
+  opacity: calc(1 - var(--flash) * .5);
+}
+/* Fog: two slow layers drifting across. */
+.fog { position: absolute; inset: -20% -60%; z-index: 3; pointer-events: none; opacity: .5; mix-blend-mode: screen; }
+.fog::before, .fog::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(38% 20% at 20% 58%, rgba(150,160,175,.2), transparent 70%),
+    radial-gradient(30% 16% at 52% 66%, rgba(150,160,175,.16), transparent 70%),
+    radial-gradient(42% 22% at 80% 54%, rgba(150,160,175,.2), transparent 70%),
+    radial-gradient(26% 14% at 36% 74%, rgba(150,160,175,.14), transparent 70%);
+  filter: blur(28px);
+  animation: fog 70s linear infinite alternate;
+}
+.fog::after { animation-duration: 110s; animation-direction: alternate-reverse; transform: scaleX(-1); opacity: .8; }
+@keyframes fog { from { translate: -14% 0; } to { translate: 14% 2%; } }
+#embers { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
+.back::after {  /* grain */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  opacity: .13;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The name */
+.logo { align-self: center; display: grid; justify-items: center; font-weight: 400; margin-top: -6vh; }
+.logo .ar {
+  font: 700 clamp(5rem, min(18vw, 30vh), 16rem)/1.5 var(--brand);
+  color: var(--text);
+  text-shadow: 0 0 70px rgba(226,69,44,.38), 0 0 18px rgba(226,69,44,.18), 0 6px 40px rgba(0,0,0,.9);
+}
+.logo .en {
+  margin-top: clamp(10px, 2.4vh, 28px);
+  margin-right: -0.8em;
+  font: 500 clamp(0.95rem, min(2.2vw, 3.4vh), 1.9rem)/1.1 var(--latin);
+  letter-spacing: 0.8em;
+  text-transform: uppercase;
+  color: var(--text);
+  opacity: .62;
+}
+
+.give { display: grid; justify-items: center; gap: 18px; }
+.btn {
+  padding: 17px 46px 15px;
+  border: 1px solid rgba(239,232,214,.32);
+  background: rgba(4,5,7,.35);
+  color: var(--text);
+  text-decoration: none;
+  font: 600 clamp(1rem, 1.3vw, 1.2rem)/1 var(--head);
+  text-transform: uppercase;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  transition: border-color .4s, color .4s, box-shadow .6s, background .4s;
+}
+.btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(4,5,7,.6); box-shadow: 0 0 44px rgba(217,174,88,.25), inset 0 0 22px rgba(217,174,88,.08); }
+.file { font: 500 0.72rem/1.3 var(--head); letter-spacing: 0.3em; text-transform: uppercase; color: var(--dim); }
+
+@media (prefers-reduced-motion: reduce) {
+  .art { transition: none; }
+  .horizon, .fog::before, .fog::after { animation: none; }
+  .horizon { opacity: .7; }
+}
+</style>
+</head>
+<body>
+
+<main class="scene" id="scene">
+  <div class="back">
+  <div class="art" id="art"><img src="img/ridge.jpg" alt="A night ridge: a line of soldiers in silhouette against a red band on the horizon."></div>
+  <div class="horizon"></div>
+  <div class="dark"></div>
+  <div class="fog"></div>
+  <canvas id="embers" aria-hidden="true"></canvas>
+  </div>
+
+  <h1 class="logo">
+    <span class="ar" lang="ar" dir="rtl">خط النار</span>
+    <span class="en">Line of Fire</span>
+  </h1>
+
+  <div class="give">
+    <a class="btn" id="download" href="https://drive.google.com/file/d/1b3GSLn_OvZPiu8KtqE-cGnq3jNSjqT_f/view?usp=sharing" rel="noopener">Download demo</a>
+    <p class="file" id="file">Windows · 670 MB</p>
+  </div>
+</main>
+
+<script>
+// The Google Drive link of LineOfFire-demo.zip.
+const DRIVE_LINK = "https://drive.google.com/file/d/1b3GSLn_OvZPiu8KtqE-cGnq3jNSjqT_f/view?usp=sharing";
+
+const download = document.getElementById("download");
+if (DRIVE_LINK) { download.href = DRIVE_LINK; download.rel = "noopener"; }
+else {
+  download.addEventListener("click", e => e.preventDefault());
+  document.getElementById("file").textContent = "Download link not added yet";
+}
+
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const root = document.documentElement, art = document.getElementById("art");
+
+// The pool of light follows the pointer; the ridge leans a little the other way.
+addEventListener("pointermove", e => {
+  root.style.setProperty("--mx", e.clientX + "px");
+  root.style.setProperty("--my", e.clientY + "px");
+  if (!still) {
+    const x = (e.clientX / innerWidth - 0.5) * -18, y = (e.clientY / innerHeight - 0.5) * -10;
+    art.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+  }
+}, { passive: true });
+
+// Far-off guns: now and then a flash lifts the dark, sometimes twice. Soft and rare, never a strobe.
+(function () {
+  if (still) return;
+  let level = 0, target = 0, last = 0;
+  function fire() {
+    target = 0.35 + Math.random() * 0.4;
+    if (Math.random() < 0.4) setTimeout(() => { target = 0.3 + Math.random() * 0.3; }, 420 + Math.random() * 300);
+    setTimeout(fire, 5000 + Math.random() * 9000);
+  }
+  function tick(t) {
+    const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+    if (target > level) { level += (target - level) * Math.min(1, dt * 14); if (target - level < 0.02) target = 0; }
+    else level = Math.max(0, level - dt * 0.55);
+    root.style.setProperty("--flash", level.toFixed(3));
+    requestAnimationFrame(tick);
+  }
+  setTimeout(fire, 3800);
+  requestAnimationFrame(tick);
+})();
+
+// A few sparks carried on the wind.
+(function () {
+  if (still) return;
+  const canvas = document.getElementById("embers"), g = canvas.getContext("2d");
+  let w = 0, h = 0, sparks = [], last = 0;
+  function size() {
+    const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+    w = r.width; h = r.height; canvas.width = w * d; canvas.height = h * d; g.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function spark(anywhere) {
+    return {
+      x: Math.random() * w, y: anywhere ? h * (0.45 + Math.random() * 0.55) : h + 10,
+      r: 0.5 + Math.random() * 1.4, up: 8 + Math.random() * 22, sway: Math.random() * 6.28,
+      life: 0, span: 7 + Math.random() * 9
+    };
+  }
+  function tick(t) {
+    const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+    g.clearRect(0, 0, w, h);
+    g.globalCompositeOperation = "lighter";
+    for (let i = 0; i < sparks.length; i++) {
+      const s = sparks[i];
+      s.life += dt; s.y -= s.up * dt; s.sway += dt * 0.9; s.x += Math.sin(s.sway) * 9 * dt + 10 * dt;
+      if (s.life > s.span || s.y < h * 0.2) { sparks[i] = spark(false); continue; }
+      const a = Math.sin(Math.min(1, s.life / s.span) * Math.PI) * 0.6;
+      g.fillStyle = "rgba(255," + (110 + s.r * 40 | 0) + ",50," + a.toFixed(3) + ")";
+      g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.2832); g.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  size();
+  sparks = Array.from({ length: Math.round(Math.min(40, w / 40)) }, () => spark(true));
+  addEventListener("resize", size);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
